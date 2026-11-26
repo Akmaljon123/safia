@@ -1,0 +1,29 @@
+{% extends "customer/_layout.html" %}
+{% block topright %}<a class="small" href="{{ url_for('customer.menu') }}">← menu</a>{% endblock %}
+{% block content %}
+<h1>Your basket</h1>
+<p class="muted small">{{ branch.name }}</p>
+{% if lines %}
+<div class="card">
+  {% for p, q in lines %}
+  <div class="product">
+    <div class="icon">{{ p.emoji }}</div>
+    <div><b>{{ p.name }}</b><br><span class="muted small">{{ (p.price * q)|uzs }}</span></div>
+    <div class="qty">
+      <form method="post" action="{{ url_for('customer.update_cart', product_id=p.id) }}"><input type="hidden" name="op" value="remove"><input type="hidden" name="next" value="{{ url_for('customer.basket') }}"><button class="btn round" aria-label="Remove one {{ p.name }}">−</button></form>
+      <b>{{ q }}</b>
+      <form method="post" action="{{ url_for('customer.update_cart', product_id=p.id) }}"><input type="hidden" name="op" value="add"><input type="hidden" name="next" value="{{ url_for('customer.basket') }}"><button class="btn round primary" aria-label="Add {{ p.name }}">+</button></form>
+    </div>
+  </div>
+  {% endfor %}
+  <div class="line" style="margin-top:10px"><b>Total</b><b>{{ total|uzs }}</b></div>
+</div>
+<p><a href="{{ url_for('customer.menu') }}"><b>+ Add more items</b></a></p>
+<div class="card" style="background:var(--teal-soft);border-color:transparent">
+  <b>Pickup at {{ branch.name }}</b><br><span class="muted small">Pay now in the app, then collect at the pickup counter – no queue.</span>
+</div>
+<div class="basket-bar"><a class="btn primary block" href="{{ url_for('customer.checkout') }}"><span>{{ total|uzs }}</span><span>Choose pickup time →</span></a></div>
+{% else %}
+<div class="card"><p>Your basket is empty.</p><a class="btn primary" href="{{ url_for('customer.menu') }}">Back to menu</a></div>
+{% endif %}
+{% endblock %}

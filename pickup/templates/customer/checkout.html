@@ -1,0 +1,45 @@
+{% extends "customer/_layout.html" %}
+{% block topright %}<a class="small" href="{{ url_for('customer.basket') }}">← basket</a>{% endblock %}
+{% block content %}
+<h1>Checkout</h1>
+<p class="muted small">{{ branch.name }}</p>
+{% if error %}<div class="error">{{ error }}</div>{% endif %}
+
+<div class="card">
+  {% for p, q in lines %}<div class="line"><span>{{ q }} × {{ p.name }}</span><span>{{ (p.price * q)|uzs }}</span></div>{% endfor %}
+  <div class="line" style="border-top:1px solid var(--line);margin-top:6px;padding-top:8px"><b>Total</b><b>{{ total|uzs }}</b></div>
+</div>
+
+<form method="post">
+  <h2 style="margin-top:20px">Pickup time today</h2>
+  <p class="muted small">Each 15-minute slot takes up to {{ branch.orders_per_slot }} orders, so your order is ready on time.</p>
+  {% if slots %}
+  {% macro slot_grid(items) %}<div class="slots">
+    {% for s in items %}
+    <label class="slot {{ 'full' if s.is_full }}">
+      <input type="radio" name="slot" value="{{ s.start.isoformat() }}" {{ 'disabled' if s.is_full }} {{ 'checked' if form.slot == s.start.isoformat() }}>
+      <span>{{ s.start.strftime('%H:%M') }}<small>{{ 'full' if s.is_full else s.remaining ~ ' left' }}</small></span>
+    </label>
+    {% endfor %}
+  </div>{% endmacro %}
+  {{ slot_grid(slots[:12]) }}
+  {% if slots|length > 12 %}
+  <details class="later" {{ 'open' if form.slot and form.slot >= slots[12].start.isoformat() }}>
+    <summary>Later today ({{ slots|length - 12 }} more times)</summary>
+    {{ slot_grid(slots[12:]) }}
+  </details>
+  {% endif %}
+  {% else %}
+  <div class="error">No pickup times left today. Please order tomorrow.</div>
+  {% endif %}
+
+  <h2 style="margin-top:20px">Your details</h2>
+  <label for="name">Name</label><input type="text" id="name" name="name" value="{{ form.name }}" autocomplete="name">
+  <label for="phone">Phone (for the ready SMS)</label><input type="tel" id="phone" name="phone" value="{{ form.phone }}" placeholder="90 123 45 67">
+
+  <h2 style="margin-top:20px">Pay by card</h2>
+  <label for="card">Card number</label><input type="text" id="card" name="card" inputmode="numeric" value="{{ form.card }}" placeholder="4242 4242 4242 4242">
+  <p class="muted small">Demo: 4242 4242 4242 4242 is accepted, 4000 0000 0000 0002 is declined.</p>
+  <button class="btn primary block" style="margin-top:12px">Pay {{ total|uzs }}</button>
+</form>
+{% endblock %}

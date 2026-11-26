@@ -1,0 +1,12 @@
+{% extends "staff/_layout.html" %}
+{% block content %}
+<h1>Sent SMS</h1>
+<p class="muted">In this prototype, messages are logged here instead of being sent by a real SMS provider.</p>
+<div class="card">
+<table>
+  <tr><th>Time</th><th>To</th><th>Message</th></tr>
+  {% for m in messages %}<tr><td>{{ m.sent_at.strftime('%H:%M') }}</td><td>{{ m.recipient }}</td><td>{{ m.text }}</td></tr>
+  {% else %}<tr><td colspan="3" class="muted">No messages yet.</td></tr>{% endfor %}
+</table>
+</div>
+{% endblock %}

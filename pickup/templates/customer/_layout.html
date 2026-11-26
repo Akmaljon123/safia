@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="phone">
+  <div class="topbar">
+    <a class="brand" href="{{ url_for('customer.choose_branch') }}">Safia <small style="font:700 12px Mulish,sans-serif;color:var(--muted);letter-spacing:.06em">PRE-ORDER</small></a>
+    {% block topright %}{% endblock %}
+  </div>
+  {% with msgs = get_flashed_messages() %}{% for m in msgs %}<div class="error">{{ m }}</div>{% endfor %}{% endwith %}
+  {% block content %}{% endblock %}
+</div>
+{% endblock %}

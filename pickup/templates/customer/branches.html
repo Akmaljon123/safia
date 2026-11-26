@@ -1,0 +1,14 @@
+{% extends "customer/_layout.html" %}
+{% block content %}
+<h1>Skip the queue</h1>
+<p class="muted">Order ahead, pay online and pick it up at the counter at your time.</p>
+<h2 style="margin-top:22px">Choose a branch</h2>
+{% for b in branches %}
+<form method="post" action="{{ url_for('customer.set_branch', branch_id=b.id) }}">
+  <button class="card branch-card">
+    <b>{{ b.name }}</b><br>
+    <span class="muted small">{{ b.address }} · open {{ '%02d' % b.opens_at }}:00–{{ '%02d' % b.closes_at }}:00</span>
+  </button>
+</form>
+{% endfor %}
+{% endblock %}

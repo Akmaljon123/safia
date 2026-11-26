@@ -1,0 +1,28 @@
+{% extends "customer/_layout.html" %}
+{% block head %}{% if order.status.value != 'collected' %}<meta http-equiv="refresh" content="15">{% endif %}{% endblock %}
+{% block content %}
+{% set order_steps = ['received', 'preparing', 'ready', 'collected'] %}
+{% set cur = order_steps.index(order.status.value) %}
+<h1>Order {{ order.number }}</h1>
+<p class="muted">{{ order.branch.name }} · pickup {{ order.slot_start.strftime('%H:%M') }}</p>
+
+<div class="card" style="text-align:center">
+  <span class="pill {{ order.status.value }}">{{ order.status.label }}</span>
+  <div class="steps">
+    {% for s in ['Paid', 'Preparing', 'Ready', 'Collected'] %}<div class="{{ 'done' if loop.index0 <= cur }}">{{ s }}</div>{% endfor %}
+  </div>
+  {% if show_code and order.status.value != 'collected' %}
+    <p class="muted small" style="margin:16px 0 0">Show this code at the pickup counter</p>
+    <div class="code">{{ order.pickup_code }}</div>
+  {% endif %}
+  {% if order.status.value == 'ready' %}<p><b>Your order is ready – go straight to the pickup counter, no queue.</b></p>{% endif %}
+  {% if order.status.value == 'collected' %}<p><b>Enjoy! Thanks for ordering ahead.</b></p>{% endif %}
+</div>
+
+<div class="card" style="margin-top:14px">
+  {% for i in order.items %}<div class="line"><span>{{ i.quantity }} × {{ i.product.name }}</span><span>{{ i.line_total|uzs }}</span></div>{% endfor %}
+  <div class="line" style="border-top:1px solid var(--line);margin-top:6px;padding-top:8px"><b>Paid by card ···· {{ order.payment.card_last4 }}</b><b>{{ order.total|uzs }}</b></div>
+</div>
+<p class="muted small" style="text-align:center">This page updates every 15 seconds.</p>
+<a class="btn block" href="{{ url_for('customer.menu') }}">Order something else</a>
+{% endblock %}

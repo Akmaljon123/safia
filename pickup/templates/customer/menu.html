@@ -1,0 +1,44 @@
+{% extends "customer/_layout.html" %}
+{% block topright %}<span class="small muted">{{ branch.name }} · <a href="{{ url_for('customer.choose_branch') }}">change</a></span>{% endblock %}
+{% block content %}
+<h1>Menu</h1>
+<p class="muted small">Ready in about {{ branch.prep_minutes }} minutes after ordering.</p>
+<nav class="chips" aria-label="Categories">
+  {% for cat, items in categories.items() %}
+  <a class="chip {{ 'on' if loop.first }}" href="#cat-{{ loop.index }}"><span>{{ items[0].emoji }}</span>{{ cat }}</a>
+  {% endfor %}
+</nav>
+{% for cat, items in categories.items() %}
+  {% set anchor = 'cat-' ~ loop.index %}
+  <h2 class="cat" id="{{ anchor }}">{{ cat }}</h2>
+  <div class="grid">
+  {% for p in items %}
+    {% set q = cart.get(p.id, 0) %}
+    <div class="tile {{ 'soldout' if not p.available }}">
+      <div class="pic">{{ p.emoji }}{% if not p.available %}<em>Sold out</em>{% endif %}</div>
+      <b>{{ p.name }}</b>
+      <div class="tile-foot">
+        <span class="muted small">{{ p.price|uzs }}</span>
+        <div class="qty">
+          {% if q %}
+          <form method="post" action="{{ url_for('customer.update_cart', product_id=p.id) }}"><input type="hidden" name="op" value="remove"><input type="hidden" name="next" value="{{ url_for('customer.menu') }}#{{ anchor }}"><button class="btn round sm" aria-label="Remove one {{ p.name }}">−</button></form>
+          <b>{{ q }}</b>
+          {% endif %}
+          {% if p.available %}
+          <form method="post" action="{{ url_for('customer.update_cart', product_id=p.id) }}"><input type="hidden" name="op" value="add"><input type="hidden" name="next" value="{{ url_for('customer.menu') }}#{{ anchor }}"><button class="btn round sm primary" aria-label="Add {{ p.name }}">+</button></form>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  {% endfor %}
+  </div>
+{% endfor %}
+{% if count %}
+<div class="basket-bar"><a class="btn primary block" href="{{ url_for('customer.basket') }}"><span>{{ count }} item{{ 's' if count > 1 }} · {{ total|uzs }}</span><span>Basket →</span></a></div>
+{% endif %}
+<script>
+{ const chips=[...document.querySelectorAll('.chip')];
+  const mark=()=>{const h=location.hash||'#cat-1';chips.forEach(c=>c.classList.toggle('on',c.getAttribute('href')===h));};
+  window.addEventListener('hashchange',mark); mark(); }
+</script>
+{% endblock %}

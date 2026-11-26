@@ -1,0 +1,30 @@
+{% extends "staff/_layout.html" %}
+{% block content %}
+<h1>Pickup counter</h1>
+<p class="muted">Ask for the 4-digit code on the customer’s phone.</p>
+<div class="counter-box">
+  <form method="post" class="card">
+    <label for="code">Pickup code</label>
+    <input type="text" id="code" name="code" class="code-input" inputmode="numeric" maxlength="4" value="{{ code }}" autofocus>
+    <button class="btn primary block" style="margin-top:12px">Find order</button>
+  </form>
+  {% if error %}<div class="error" style="margin-top:14px">{{ error }}</div>{% endif %}
+  {% if order %}
+  <div class="card" style="margin-top:14px">
+    <div style="display:flex;justify-content:space-between;align-items:baseline">
+      <h2>{{ order.number }} · {{ order.customer.name }}</h2>
+      <span class="pill {{ order.status.value }}">{{ order.status.label }}</span>
+    </div>
+    <p class="muted small">Pickup {{ order.slot_start.strftime('%H:%M') }} · paid by card ···· {{ order.payment.card_last4 }}</p>
+    <table>{% for i in order.items %}<tr><td>{{ i.quantity }} ×</td><td>{{ i.product.name }}</td></tr>{% endfor %}</table>
+    {% if order.status.value == 'ready' %}
+    <form method="post" action="{{ url_for('staff.handover', order_id=order.id) }}" style="margin-top:14px">
+      <button class="btn primary block">Hand over to customer</button>
+    </form>
+    {% else %}
+    <div class="error" style="margin-top:14px">Not ready yet – it is still “{{ order.status.label }}”. Ask the customer to wait for the SMS.</div>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

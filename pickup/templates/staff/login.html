@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="phone" style="padding-top:60px">
+  <div class="card">
+    <div class="brand" style="margin-bottom:6px">safia · staff</div>
+    <h1>Staff login</h1>
+    {% if error %}<div class="error">{{ error }}</div>{% endif %}
+    <form method="post">
+      <label for="username">Username</label><input type="text" id="username" name="username" autofocus>
+      <label for="password">Password</label><input type="password" id="password" name="password">
+      <button class="btn primary block" style="margin-top:16px">Log in</button>
+    </form>
+    <p class="muted small">Demo: <b>malika</b> / <b>safia2026</b> (Safia Chilanzar counter)</p>
+  </div>
+</div>
+{% endblock %}

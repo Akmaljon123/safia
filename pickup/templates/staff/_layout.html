@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="staffbar">
+  <span class="brand">safia · staff</span>
+  <a href="{{ url_for('staff.queue') }}" class="{{ 'on' if request.endpoint == 'staff.queue' }}">Order queue</a>
+  <a href="{{ url_for('staff.counter') }}" class="{{ 'on' if request.endpoint == 'staff.counter' }}">Pickup counter</a>
+  <a href="{{ url_for('display.board', branch_id=g.staff.branch_id) }}" target="_blank">TV display ↗</a>
+  <a href="{{ url_for('staff.messages') }}" class="{{ 'on' if request.endpoint == 'staff.messages' }}">Sent SMS</a>
+  <span class="me">{{ g.staff.name }} · {{ g.staff.branch.name }}</span>
+  <form method="post" action="{{ url_for('staff.logout') }}"><button>Log out</button></form>
+</div>
+<div class="wrap">
+  {% with msgs = get_flashed_messages() %}{% for m in msgs %}<div class="flash">{{ m }}</div>{% endfor %}{% endwith %}
+  {% block content %}{% endblock %}
+</div>
+{% endblock %}

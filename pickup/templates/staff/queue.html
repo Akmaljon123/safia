@@ -1,0 +1,32 @@
+{% extends "staff/_layout.html" %}
+{% block head %}<meta http-equiv="refresh" content="20">{% endblock %}
+{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px">
+  <h1>Pre-orders today</h1>
+  <span class="muted">{{ now.strftime('%H:%M') }} · {{ collected_today }} collected today · refreshes every 20 s</span>
+</div>
+{% set titles = {'received': 'New (paid)', 'preparing': 'Preparing', 'ready': 'Ready – on the counter'} %}
+{% set buttons = {'received': 'Start preparing', 'preparing': 'Mark ready'} %}
+<div class="board">
+  {% for status, orders in columns.items() %}
+  <div class="col">
+    <h2><span>{{ titles[status.value] }}</span><span class="muted">{{ orders|length }}</span></h2>
+    {% for o in orders %}
+    {% set late = status.value != 'ready' and o.slot_start < now %}
+    <div class="ticket {{ 'late' if late }}">
+      <div class="head"><span class="num">{{ o.number }}</span><span class="{{ 'error' if late else 'muted' }} small" style="{{ 'padding:2px 8px;margin:0' if late }}">pickup {{ o.slot_start.strftime('%H:%M') }}{{ ' · late' if late }}</span></div>
+      <ul>{% for i in o.items %}<li>{{ i.quantity }} × {{ i.product.name }}</li>{% endfor %}</ul>
+      <div class="muted small" style="margin-bottom:8px">{{ o.customer.name }}</div>
+      {% if status.value in buttons %}
+      <form method="post" action="{{ url_for('staff.advance', order_id=o.id) }}"><button class="btn {{ 'primary' if status.value == 'preparing' }}" style="width:100%">{{ buttons[status.value] }}</button></form>
+      {% else %}
+      <span class="muted small">Waiting for the customer’s code</span>
+      {% endif %}
+    </div>
+    {% else %}
+    <p class="muted small">Nothing here.</p>
+    {% endfor %}
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}
